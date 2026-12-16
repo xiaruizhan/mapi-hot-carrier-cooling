@@ -20,7 +20,7 @@ The question is open at the level of a parameter-independent, carrier-resolved, 
 
 Hedley et al. combined ultrafast photoluminescence and non-adiabatic quantum dynamics for MAPbI₃ and reported initial hot-hole cooling on a 100–500 fs scale and hot-electron cooling on a 1–10 ps scale. Fu et al. measured fluence-dependent MAPbI₃ transient absorption and modeled hot-phonon bottleneck and Auger-heating contributions; their analysis estimates an LO-phonon lifetime of \(0.6\pm0.1\) ps. Faber et al. later used ensemble Monte Carlo to study the competition of carrier–phonon and carrier–carrier scattering in a single-LO-mode Fröhlich model. These results establish important regimes and mechanisms, but do not settle how the carrier-resolved asymmetry changes across injection density and pump excess energy in a theory whose parameters are independently constrained and whose predictions are checked across observables.
 
-The 2023 *Chemical Reviews* survey states that the origin of slow cooling remains disputed and that the high-density hot-phonon response of electrons versus holes is unclear; Zhang et al. (2025) also reviews remaining gaps in hot-carrier relaxation. See [Sources](sources.md) for exact citations and the scope of these claims.
+The 2023 *Chemical Reviews* survey states that the origin of slow cooling remains disputed and that the high-density hot-phonon response of electrons versus holes is unclear; Zhang et al. (2025) also reviews remaining gaps in hot-carrier relaxation. See the [source notes](https://github.com/xiaruizhan/mapi-hot-carrier-cooling/blob/b74362783a87139e907153d06cfb1b6ed5127e2a/sources.md) for exact citations and the scope of these claims.
 
 ## Why it matters
 
@@ -28,7 +28,7 @@ Hot-carrier cooling controls how quickly photoexcitation energy is transferred t
 
 ## How an answer can be checked
 
-The [materials repository](https://github.com/xiaruizhan/mapi-hot-carrier-cooling/tree/b74362783a87139e907153d06cfb1b6ed5127e2a) contains a runnable Python checker and a frozen, attributed subset of the public Fu et al. 2017 MAPbI₃ transient-absorption data. A submission supplies a machine-readable manifest, separate electron/hole/LO-phonon energy traces, and predicted ΔA over the reference wavelength–delay grid. The checker rejects malformed grids, missing/non-finite predictions, negative excess energies, invalid low-injection reference times, and missing parameter provenance; it applies one global affine calibration determined on training wavelength columns and reports normalized error on held-out wavelength columns. It also includes calibration and adversarial tests.
+The [materials repository](https://github.com/xiaruizhan/mapi-hot-carrier-cooling/tree/b74362783a87139e907153d06cfb1b6ed5127e2a) contains a runnable Python checker and a frozen, attributed subset of the public Fu et al. 2017 MAPbI₃ transient-absorption data. A submission supplies a machine-readable manifest, separate electron/hole/LO-phonon energy traces, and predicted ΔA over the reference wavelength–delay grid. The checker rejects malformed grids, missing/non-finite predictions, negative excess energies, invalid low-injection reference times, and missing parameter provenance; it applies one global affine calibration determined on training wavelength columns and reports normalized error on held-out wavelength columns. It also includes calibration and adversarial tests. Dataset licensing and provenance are documented in the [attribution file](https://github.com/xiaruizhan/mapi-hot-carrier-cooling/blob/b74362783a87139e907153d06cfb1b6ed5127e2a/benchmarks/fu2017/ATTRIBUTION.md).
 
 This numerical checker measures consistency with one published high-density spectrum and known low-injection times. It is not a proof of the microscopic explanation and does not replace expert review of parameter independence, conservation, uncertainty, ablations, or generalization to a held-out fluence/pump condition. A full solution must include those items.
 
@@ -54,7 +54,7 @@ OpenAI Codex; Python 3 standard library; GitHub; OpenRSI Physics Commons issue t
 
 ## AI trajectory
 
-See `trace/trajectory.md` in the materials repository. This is a redacted, timestamped work log of the research and preparation steps, not a complete raw Codex session export.
+See the [redacted preparation log](https://github.com/xiaruizhan/mapi-hot-carrier-cooling/blob/b74362783a87139e907153d06cfb1b6ed5127e2a/trace/trajectory.md). This is a dated and ordered work log; a complete raw Codex session export is not attached.
 
 ## Contributors
 

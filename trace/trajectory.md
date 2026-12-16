@@ -2,7 +2,7 @@
 
 Contributor: Xiarui Zhan | Peking University | proposer. AI assistance: OpenAI Codex.
 
-This is a compact work log, not a complete raw Codex session export. The live Codex conversation remains in the user's session. No API tokens, private email, local home path, or non-public personal data are included here.
+This is a compact, dated and ordered work log, not a complete raw Codex session export. The live Codex conversation remains in the user's session. No API tokens, private email, local home path, or non-public personal data are included here.
 
 ## 2026-12-16, Asia/Shanghai
 
@@ -13,7 +13,7 @@ This is a compact work log, not a complete raw Codex session export. The live Co
 5. Checked the Zenodo record metadata for DOI 10.5281/zenodo.4620859 (CC BY 4.0) and the St Andrews/DataCite record for DOI 10.17630/6f533425-f4b6-49c9-aa69-ea02692c6af0 (CC BY 4.0). Confirmed the mobility observable is not itself a temperature measurement.
 6. Queried the NTU Dataverse API for DOI 10.21979/N9/VJGWT3; confirmed dataset license CC BY-NC 4.0 and located “Figure 3.rar.” Downloaded the archive, inspected its metadata, and extracted the deposited MAPbI3 TA CSV without modifying it. The local matrix parser found 512 wavelength rows, 677 time columns and 235,589 finite values. Recorded its third-party license separately.
 7. Built the proposed answer schema and Python checker: strict grids, required provenance and mechanism fields, Hedley low-injection sanity range, separate nonnegative e/h/LO traces, and one global-calibration spectral score with an explicit wavelength holdout. Designed a calibration case and red-team cases for wrong time units, negative carrier energy, out-of-range known-limit times, and missing data.
-8. Next action: publish the materials repository, pin its commit in the issue body, post using `xiaruizhan`, then record the issue URL and opening status.
+8. Published the materials repository under `xiaruizhan` at https://github.com/xiaruizhan/mapi-hot-carrier-cooling. Opened Physics Commons issue [#1354](https://github.com/OpenRSI-Foundation/physics-commons/issues/1354) using the requested proposer line. Verified the public issue body, materials link, title, author, and open state through GitHub's API. GitHub returned 403 when applying the official `new-problem` label because this account lacks repository-administrator permission; the issue therefore remains without a label. The public issue has no comments yet and has not received an acceptance decision.
 
 ## Search and source notes
 

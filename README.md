@@ -13,7 +13,7 @@
 - [checker/](checker/README.md)：可运行的答案包格式、物理合理性与数据基准 checker；含校准及 red-team 测试。
 - [benchmarks/fu2017/](benchmarks/fu2017/ATTRIBUTION.md)：Fu et al. 2017 的 MAPbI₃ TA 原始矩阵子集及其独立许可说明。
 - [trace/trajectory.md](trace/trajectory.md)：本轮研究与制备轨迹的脱敏记录。
-- [投稿回执.md](投稿回执.md)：待成功发帖后记录公开 issue 链接、编号与状态。
+- [投稿回执.md](投稿回执.md)：OpenRSI issue #1354 的链接、署名、初始状态和投稿记录。
 
 公开材料仓库：[xiaruizhan/mapi-hot-carrier-cooling](https://github.com/xiaruizhan/mapi-hot-carrier-cooling)。投稿正文会链接到固定版本 `b74362783a87139e907153d06cfb1b6ed5127e2a`。
 
@@ -34,4 +34,4 @@ python3 -I checker/check.py path/to/submission
 
 ## 提交状态
 
-目前处于材料准备阶段。投稿回执将在 GitHub issue 成功创建后填写。Issue 被提交不等于被收录；正式编号、题目状态以及后续 credit 均由 OpenRSI 项目决定。
+已于 2026-12-16 向 OpenRSI Physics Commons 发布 [Issue #1354](https://github.com/OpenRSI-Foundation/physics-commons/issues/1354)。Issue 当前为 Open；投稿不等于被收录，正式题目编号、审核结果和后续 credit 均由 OpenRSI 项目决定。
