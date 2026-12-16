@@ -12,13 +12,13 @@ For a three-dimensional methylammonium lead iodide (MAPbI₃) thin film after ab
 
 A complete answer must provide a reproducible nonequilibrium theory that evolves separate electron and hole distributions and the relevant non-equilibrium phonon populations. Its material parameters must be constrained independently of the target cooling traces, with every fitted or imported parameter and its source declared. The calculation must predict, rather than merely fit, (i) the electron and hole mean excess energies versus time and (ii) at least one measured optical or THz observable using the corresponding sample and instrument response. It must compare controlled mechanism ablations and quantify uncertainty. A quantitatively supported negative result is acceptable if it shows that the available observables do not identify the competing mechanisms.
 
-At minimum, the submitted model must reproduce the known low-injection electron–hole asymmetry reported by Hedley et al. and provide a full predicted transient-absorption spectrum for the public MAPbI₃ protocol in Fu et al. (2.48 eV excitation; initial density approximately (10.4\times10^{18}\,\mathrm{cm}^{-3})). A claim about density dependence must include at least one condition not used to determine the model parameters. Data from different papers must be treated with their own stated sample and instrument protocols; they may not be treated as one identical sample.
+At minimum, the submitted model must reproduce the known low-injection electron–hole asymmetry reported by Hedley et al. and provide a full predicted transient-absorption spectrum for the public MAPbI₃ protocol in Fu et al. (2.48 eV excitation; initial density approximately \(10.4\times10^{18}\,\mathrm{cm}^{-3}\)). A claim about density dependence must include at least one condition not used to determine the model parameters. Data from different papers must be treated with their own stated sample and instrument protocols; they may not be treated as one identical sample.
 
 The question is open at the level of a parameter-independent, carrier-resolved, cross-condition predictive theory. It does not assume that the hot-phonon bottleneck is the dominant mechanism in every sample, nor claim that prior work has not modeled individual mechanisms.
 
 ## Best known result
 
-Hedley et al. combined ultrafast photoluminescence and non-adiabatic quantum dynamics for MAPbI₃ and reported initial hot-hole cooling on a 100–500 fs scale and hot-electron cooling on a 1–10 ps scale. Fu et al. measured fluence-dependent MAPbI₃ transient absorption and modeled hot-phonon bottleneck and Auger-heating contributions; their analysis estimates an LO-phonon lifetime of (0.6\pm0.1\) ps. Faber et al. later used ensemble Monte Carlo to study the competition of carrier–phonon and carrier–carrier scattering in a single-LO-mode Fröhlich model. These results establish important regimes and mechanisms, but do not settle how the carrier-resolved asymmetry changes across injection density and pump excess energy in a theory whose parameters are independently constrained and whose predictions are checked across observables.
+Hedley et al. combined ultrafast photoluminescence and non-adiabatic quantum dynamics for MAPbI₃ and reported initial hot-hole cooling on a 100–500 fs scale and hot-electron cooling on a 1–10 ps scale. Fu et al. measured fluence-dependent MAPbI₃ transient absorption and modeled hot-phonon bottleneck and Auger-heating contributions; their analysis estimates an LO-phonon lifetime of \(0.6\pm0.1\) ps. Faber et al. later used ensemble Monte Carlo to study the competition of carrier–phonon and carrier–carrier scattering in a single-LO-mode Fröhlich model. These results establish important regimes and mechanisms, but do not settle how the carrier-resolved asymmetry changes across injection density and pump excess energy in a theory whose parameters are independently constrained and whose predictions are checked across observables.
 
 The 2023 *Chemical Reviews* survey states that the origin of slow cooling remains disputed and that the high-density hot-phonon response of electrons versus holes is unclear; Zhang et al. (2025) also reviews remaining gaps in hot-carrier relaxation. See [Sources](sources.md) for exact citations and the scope of these claims.
 
@@ -28,7 +28,7 @@ Hot-carrier cooling controls how quickly photoexcitation energy is transferred t
 
 ## How an answer can be checked
 
-The [materials repository](https://github.com/xiaruizhan/mapi-hot-carrier-cooling/tree/007e30caac428dbb684775ed572439e64cf2238a) contains a runnable Python checker and a frozen, attributed subset of the public Fu et al. 2017 MAPbI₃ transient-absorption data. A submission supplies a machine-readable manifest, separate electron/hole/LO-phonon energy traces, and predicted ΔA over the reference wavelength–delay grid. The checker rejects malformed grids, missing/non-finite predictions, negative excess energies, invalid low-injection reference times, and missing parameter provenance; it applies one global affine calibration determined on training wavelength columns and reports normalized error on held-out wavelength columns. It also includes calibration and adversarial tests.
+The [materials repository](https://github.com/xiaruizhan/mapi-hot-carrier-cooling/tree/b74362783a87139e907153d06cfb1b6ed5127e2a) contains a runnable Python checker and a frozen, attributed subset of the public Fu et al. 2017 MAPbI₃ transient-absorption data. A submission supplies a machine-readable manifest, separate electron/hole/LO-phonon energy traces, and predicted ΔA over the reference wavelength–delay grid. The checker rejects malformed grids, missing/non-finite predictions, negative excess energies, invalid low-injection reference times, and missing parameter provenance; it applies one global affine calibration determined on training wavelength columns and reports normalized error on held-out wavelength columns. It also includes calibration and adversarial tests.
 
 This numerical checker measures consistency with one published high-density spectrum and known low-injection times. It is not a proof of the microscopic explanation and does not replace expert review of parameter independence, conservation, uncertainty, ablations, or generalization to a held-out fluence/pump condition. A full solution must include those items.
 
@@ -46,7 +46,7 @@ This numerical checker measures consistency with one published high-density spec
 
 ## Materials
 
-https://github.com/xiaruizhan/mapi-hot-carrier-cooling/tree/007e30caac428dbb684775ed572439e64cf2238a
+https://github.com/xiaruizhan/mapi-hot-carrier-cooling/tree/b74362783a87139e907153d06cfb1b6ed5127e2a
 
 ## Tools used
 

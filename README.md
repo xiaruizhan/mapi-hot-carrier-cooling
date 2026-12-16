@@ -15,7 +15,7 @@
 - [trace/trajectory.md](trace/trajectory.md)：本轮研究与制备轨迹的脱敏记录。
 - [投稿回执.md](投稿回执.md)：待成功发帖后记录公开 issue 链接、编号与状态。
 
-公开材料仓库：[xiaruizhan/mapi-hot-carrier-cooling](https://github.com/xiaruizhan/mapi-hot-carrier-cooling)。投稿正文会链接到固定版本 `007e30caac428dbb684775ed572439e64cf2238a`。
+公开材料仓库：[xiaruizhan/mapi-hot-carrier-cooling](https://github.com/xiaruizhan/mapi-hot-carrier-cooling)。投稿正文会链接到固定版本 `b74362783a87139e907153d06cfb1b6ed5127e2a`。
 
 ## 问题边界
 
