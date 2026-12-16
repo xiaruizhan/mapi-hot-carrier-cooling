@@ -24,7 +24,7 @@ The 2023 *Chemical Reviews* survey states that the origin of slow cooling remain
 
 ## Why it matters
 
-Hot-carrier cooling controls how quickly photoexcitation energy is transferred to the lattice and limits proposed hot-carrier photovoltaic schemes. Separating electron, hole, and phonon dynamics is necessary to distinguish genuine cooling from a long-lived optical signal caused by filling, screening, or spatial transport.
+Hot-carrier cooling controls how quickly photoexcitation energy is transferred to the lattice and limits proposed hot-carrier photovoltaic schemes ([Fu et al., 2023](https://doi.org/10.1021/acs.chemrev.2c00843); [Zhang et al., 2025](https://doi.org/10.1039/D4CP04400B)). Separating electron, hole, and phonon dynamics is necessary to distinguish genuine cooling from a long-lived optical signal caused by filling, screening, or spatial transport ([Hedley et al., 2018](https://doi.org/10.1038/s41598-018-26207-9); [Pasanen et al., 2026](https://doi.org/10.1021/acsenergylett.6c01471)).
 
 ## How an answer can be checked
 
