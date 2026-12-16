@@ -1,81 +1,105 @@
-# OpenRSI answer checker (provisional)
+# MAPbI₃ hot-carrier benchmark checker
 
-The checker defines a reproducible numerical subtask for the MAPbI₃ hot-carrier-cooling problem. It validates the answer package, carrier-energy traces, known low-injection time-scale range, benchmark-condition metadata, and predicted Fu et al. transient-absorption (TA) map. It does not prove a microscopic mechanism. Parameter independence, energy conservation, uncertainty estimates, mechanism ablations, the separate Hedley PL and Verkamp carrier-resolved comparisons, and generalization to a held-out condition remain subject to expert review.
-
-## Runtime
-
-Python 3.9+; standard library only.
-
-## Submission format
-
-```text
-submission/
-  manifest.json
-  predictions/
-    carrier_energy.csv
-    ta.csv
-```
-
-`manifest.json` declares the shared problem definition and conditions:
-
-```json
-{
-  "material": "MAPbI3",
-  "reference_setting": {"phase": "tetragonal", "lattice_temperature_K": 300},
-  "low_injection_benchmark": {
-    "density_upper_bound_cm3": 1e17,
-    "pump_energy_eV": 2.41,
-    "observable": "energy-resolved PL rise time"
-  },
-  "benchmark_conditions": {
-    "fu2017": {"pump_energy_eV": 2.48, "density_cm3": 1.04e19},
-    "verkamp2021": {
-      "pump_energy_eV": 3.10,
-      "densities_cm3": [4.2e19, 9.1e19, 1.4e20]
-    }
-  },
-  "parameter_provenance": [
-    {"name": "example", "source": "DOI or URL", "fit_to_Fu_Fig3": false}
-  ],
-  "mechanisms_tested": ["hot-phonon reabsorption", "Auger heating", "screening/polaron", "band filling"],
-  "hedley_2018_reference": {"electron_tau_ps": 3.0, "hole_tau_ps": 0.3},
-  "held_out_condition": {"pump_energy_eV": 2.7, "density_cm3": 2e18}
-}
-```
-
-The low-injection upper bound of 1e17 cm⁻³ is an operational task definition. Hedley et al. do not report an absolute density that establishes this cutoff. Their paper reports the energy-resolved PL-rise-time observable and low-fluence cooling scales; the checker only validates the reported time ranges (electron 1–10 ps; hole 0.1–0.5 ps). Verkamp et al. are a separate mandatory carrier-resolved benchmark: 400 nm excitation, density points 4.2e19, 9.1e19, and 1.4e20 cm⁻³, including the reported sub-1000 K hole cooling by 400 fs at 4.2e19 cm⁻³ and a bottleneck for both carriers at 1.4e20 cm⁻³. Those XUV/optical carrier-temperature observations are required in the written answer but are not automatically fitted by this Fu-TA checker because the paper's raw XUV maps are not included in this package.
-
-`predictions/carrier_energy.csv` has columns `time_ps,electron_excess_eV,hole_excess_eV,lo_phonon_excess_eV`. Its time grid must start between 0 and 0.1 ps, include at least five samples from 0–1 ps, contain at least ten rows, and extend through 50 ps. Electron and hole excess energies must each be positive initially, remain positive at five or more early samples, and vary by more than 0.005 eV over 0–50 ps. These checks reject empty/zero or frozen traces; they are structural sanity checks, not a substitute for a kinetic-equation or conservation audit.
-
-`predictions/ta.csv` has exactly `wavelength_nm,time_ps,deltaA` and one finite value for each finite coordinate in the 0–50 ps reference subgrid. Negative-delay and later-than-50 ps coordinates are not required or scored. Coordinates are matched to 1e-5 in their stated units. Every fifth wavelength column in the scored subgrid is held out. One positive global affine detector calibration is fitted on training wavelengths using only reference points from 0–50 ps and then applied unchanged.
-
-## TA scoring
-
-The reference CSV spans −5.29658 to 5254.22 ps. The scoring window is 0–50 ps; 394 of 677 delay columns (58.2%) lie after 50 ps, so late-time points cannot dilute cooling errors. Negative-time points are excluded.
-
-The checker reports separate held-out normalized errors and requires all to pass:
-
-| Component | Definition | Maximum NRMSE |
-| --- | --- | ---: |
-| Cooling window | all wavelengths, 0–50 ps | 0.20 |
-| Initial cooling | all wavelengths, 0–1 ps | 0.20 |
-| High-energy tail | probe energy ≥ Eg + 0.20 eV (Eg = 1.60 eV; λ ≤ 688.8 nm), 0–50 ps | 0.25 |
-| Early high-energy tail | same wavelengths, 0–1 ps | 0.25 |
-| Spectral structure | held-out adjacent-wavelength ΔA gradients in the high-energy tail, 0–50 ps | 0.30 |
-
-In addition, held-out RMSE must be no more than 1.5 times training RMSE. For spectral gradients, neighboring wavelengths must be within 1.2 nm. This detects the approximately 1.13 nm adjacent-wavelength smoothing attack on the deposited grid. `benchmark_pass` is true only if every component meets its own limit; the reported score is the lowest component score, `max(0, 100 × (1 − metric/limit))`. The dataset is public, so this is a transparent benchmark, not a secret blind test.
-
-## Verdict
-
-- `invalid`: schema, physical setting, condition metadata, grid, known-limit, provenance, or carrier-energy trace checks fail.
-- `partial`: package is structurally valid, but at least one independent TA component misses its threshold.
-- `benchmark_pass`: all carrier-energy and TA subtask checks pass. This is not acceptance of the open problem or proof that a proposed mechanism is correct.
-
-## Run
+Run with Python 3.9+ and the standard library:
 
 ```sh
 python3 -I checker/check.py path/to/submission
 python3 -I checker/tests/test_check.py
 ```
 
-The tests use an exact-copy calibration fixture (which earns no solution credit) and red-team cases for wrong time units, negative carrier energy, out-of-range low-injection times, missing Verkamp metadata, missing data, three all-zero energy rows, a padded constant-zero trace, a zeroed 0–1 ps energy trace, a zeroed 0–1 ps TA map, a frozen high-energy tail, and adjacent-wavelength smoothing. The Fu data license is CC BY-NC 4.0; see `benchmarks/fu2017/ATTRIBUTION.md`.
+`benchmark_pass` means that the declared theoretical sweep, the required reported observables, and the finite Fu et al. TA subtask satisfy this checker. It is a reproducible numerical milestone, not proof of a mechanism or of the universal physical claim.
+
+## Submission layout
+
+```text
+submission/
+  manifest.json
+  predictions/
+    carrier_energy.csv
+    experimental_anchors.csv
+    ta.csv
+```
+
+### `manifest.json`
+
+The manifest must declare the standardized reference setting exactly:
+
+- room-temperature tetragonal MAPbI₃ at 300 K;
+- one fixed SOC-inclusive dilute-limit dispersion, with electron energies measured from its CBM and hole energies from its VBM;
+- the complete Cartesian sweep of pump energies 2.41, 2.48, 3.10 eV and densities $10^{16}$, $10^{17}$, $10^{18}$, $1.04\times10^{19}$, $4.2\times10^{19}$, $9.1\times10^{19}$, $1.4\times10^{20}\,\mathrm{cm}^{-3}$;
+- a linearly polarized in-plane [100], 50 fs intensity-FWHM Gaussian pulse, with $t=0$ at its intensity maximum and $t_0=0.10$ ps;
+- intrinsic, deconvolved trajectories for the energy asymmetry metrics;
+- $n_{\rm ref}=10^{16}\,\mathrm{cm}^{-3}$ at every pump energy. The separate $10^{17}\,\mathrm{cm}^{-3}$ value is only the operational low-injection upper bound.
+
+Declare the experimental forward responses separately: 244 fs FWHM for Hedley PL and approximately 100 fs FWHM for Verkamp XUV/optical comparisons. Convolution applies only when predicting an instrument-observed signal, never to $A_{\rm part}$ or $A_{\rm cool}$.
+
+The held-out measurement is fixed at 3.10 eV and $9.1\times10^{19}\,\mathrm{cm}^{-3}$ in Verkamp et al. It must be excluded from all parameter fits. `parameter_fit_conditions` may list the measured Fu condition (2.48 eV, $1.04\times10^{19}\,\mathrm{cm}^{-3}$) and Verkamp conditions at $4.2\times10^{19}$ or $1.4\times10^{20}\,\mathrm{cm}^{-3}$; the onset condition cannot appear there. The checker can verify the declared metadata, but independent fit provenance remains reviewable evidence rather than something code can prove.
+
+### `predictions/carrier_energy.csv`
+
+Required columns:
+
+```text
+pump_energy_eV,n0_cm3,time_after_t0_ps,electron_density_cm3,hole_density_cm3,
+electron_mean_kinetic_eV,hole_mean_kinetic_eV,
+electron_equilibrium_mean_kinetic_eV,hole_equilibrium_mean_kinetic_eV,
+lo_phonon_excess_eV
+```
+
+Supply every pump-density pair and intrinsic elapsed-time samples from 0 through 50 ps after $t_0$. The checker computes $H_s=\bar E_s-E_{s,\rm eq}$, then recomputes
+
+$$A_{\rm part}=\ln[H_h(t_0)/H_e(t_0)],\qquad
+\tau_s=\inf\{t-t_0:H_s(t)\le H_s(t_0)/e\},\qquad
+A_{\rm cool}=\ln(\tau_e/\tau_h).$$
+
+Crossings are linearly interpolated between samples. A missing crossing is returned as right-censored at 50 ps. Three-row, zeroed, frozen, nonpositive-initial, nonvarying, or density-mismatched traces are invalid. The checker cannot validate whether the reported equilibrium means were computed from a physically sound band dispersion; the dispersion, density of states, and Fermi-level solution must be documented with the answer.
+
+### `predictions/experimental_anchors.csv`
+
+Columns are exactly:
+
+```text
+benchmark,pump_energy_eV,density_cm3,observable,coordinate,value
+```
+
+For Hedley, use `benchmark=Hedley2018`, `density_cm3=unknown`, `observable=pl_rise_ps`, and emission energy (eV) as `coordinate`. Supply at least 15 channels spanning 1.51–2.18 eV. The plotted-spectrum envelope is a task scoring convention, not a source confidence interval:
+
+| Emission energy | Allowed predicted PL rise time |
+|---|---:|
+| $E\ge1.95$ eV | 0.07–0.30 ps |
+| $1.80\le E<1.95$ eV | 0.10–0.40 ps |
+| $1.70\le E<1.80$ eV | 0.18–0.45 ps |
+| $1.60\le E<1.70$ eV | 0.25–0.85 ps |
+| $1.51\le E<1.60$ eV | 0.45–0.95 ps |
+
+The three published examples are scored separately: 0.120 ps at 2.06 eV, 0.330 ps at 1.77 eV, and 0.655 ps at 1.57 eV. Each must agree within $\max(0.050\,\mathrm{ps},0.20\times\text{reported value})$, and their rise times must have the order $\tau(2.06)<\tau(1.77)<\tau(1.57)$. Extract these predicted rise times only after forward convolution with Hedley’s 244 fs-FWHM Gaussian response. The data source does not report absolute carrier density; it is not equated with $n_{\rm ref}$.
+
+For Verkamp, use `benchmark=Verkamp2021`, pump energy 3.10 eV, the reported density, `hole_temperature_K` or `electron_temperature_K`, time in ps as `coordinate`, and forward-convolved fitted temperature in K as `value`. Required target bands are:
+
+| Density and observable | Time (ps) | Allowed $T$ (K) |
+|---|---:|---:|
+| $4.2\times10^{19}$, hole | 0.4 | $T_h\le1000$ (XUV detection floor) |
+| $4.2\times10^{19}$, electron | 0.1, 1, 3 | 1000–2000; 600–1200; 500–1000 |
+| $9.1\times10^{19}$, hole | 0.1, 1 | 3500–6000; 1200–2000 |
+| $9.1\times10^{19}$, hole plateau | 1.5, 2, 3 | 1200–2200 at each time |
+| $9.1\times10^{19}$, electron | 0.1, 1, 3 | 1000–2000; 600–1200; 500–1100 |
+| $1.4\times10^{20}$, hole | 0.1, 1, 3 | 6000–8000; 2800–4200; 2300–3600 |
+| $1.4\times10^{20}$, electron | 0.1, 1, 3 | 1500–2400; 700–1300; 600–1100 |
+
+Times may align within 0.10 ps of the listed delay. The $9.1\times10^{19}\,\mathrm{cm}^{-3}$ hole plateau is the measured onset benchmark: the main text describes a fall from roughly 5000 K to 1500 K by 1 ps and a plateau, while Figure 3’s caption summarizes the bottleneck near 2000 K. The broad allowed band deliberately includes both descriptions; it is not a published error bar. The fitted LO-phonon lifetimes (0.3±0.1 ps for holes at the onset density; 0.5±0.1 ps for holes and 0.7±0.1 ps for electrons at $1.4\times10^{20}\,\mathrm{cm}^{-3}$) are not carrier cooling times and cannot fill these temperature fields.
+
+The XUV Supporting Information is CC BY-NC 4.0. The checker stores no digitized Verkamp curve data; the quoted bands are task tolerances based on the published figure and prose. The Fu CSV retains its own CC BY-NC 4.0 license as described in `benchmarks/fu2017/ATTRIBUTION.md`.
+
+### `predictions/ta.csv`
+
+Supply `wavelength_nm,time_ps,deltaA` on every finite reference coordinate in the 0–50 ps subgrid. The checker uses one positive affine detector calibration fitted on training wavelengths, with every fifth wavelength held out. It reports separate held-out NRMSEs for the cooling window, 0–1 ps, band-edge high-energy tail, its early-time subset, and adjacent-wavelength spectral gradients. Every score threshold must pass, including a held-out/train RMSE ratio no greater than 1.5.
+
+This wavelength split is only a within-condition interpolation/red-team check. It does not count as the density-generalization holdout; the Verkamp 3.10 eV, $9.1\times10^{19}\,\mathrm{cm}^{-3}$ condition is the cross-condition measurement holdout.
+
+## Verdicts
+
+- `invalid`: required files/fields/conditions are missing or malformed, a declared scope is wrong, or a physical trace sanity check fails.
+- `partial`: valid package, but at least one TA, Hedley, or Verkamp numerical criterion misses its threshold.
+- `benchmark_pass`: every declared finite benchmark component passes. This is not acceptance of the open problem or evidence that the candidate mechanism is correct.
+
+The test harness includes exact-copy calibration plus attacks for arbitrary held-out metadata, a wrong pulse or response, missing sweep/benchmark conditions, all-zero and early-zeroed energy traces, early TA zeroing, a frozen high-energy tail, neighboring-wavelength smoothing, incorrect Hedley anchors, and failure to reproduce the 9.1e19 onset. Public benchmarks are transparent acceptance checks, not secret test data.

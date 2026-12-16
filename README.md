@@ -15,17 +15,15 @@
 - [trace/trajectory.md](trace/trajectory.md)：本轮研究与制备轨迹的脱敏记录。
 - [投稿回执.md](投稿回执.md)：OpenRSI issue #1354 的链接、署名、初始状态和投稿记录。
 
-公开材料仓库：[xiaruizhan/mapi-hot-carrier-cooling](https://github.com/xiaruizhan/mapi-hot-carrier-cooling)。投稿回执记录的固定材料版本为 `0f49b062dd93f33cf2a0158974a45ff6a828eba3`。
+公开材料仓库：[xiaruizhan/mapi-hot-carrier-cooling](https://github.com/xiaruizhan/mapi-hot-carrier-cooling)。下一次修订将更新为新的固定 commit；当前 issue 仍处于 `needs-changes`，不可表述为已收录。
 
 ## 问题边界
 
 不把“首次发现电子与空穴冷却不同”作为主张。Hedley et al. 已报告 MAPbI₃ 初期空穴冷却约 100–500 fs、电子冷却约 1–10 ps。题目聚焦这个不对称在注入密度和泵浦超额能量改变时如何演化，以及一个微观非平衡理论能否在独立约束参数下同时解释电子/空穴分辨动力学和实测光谱/输运信号。
 
-按评审意见，标准理论设置已明确为 300 K 室温四方相 MAPbI₃；目标范围是 n₀=10¹⁶–1.4×10²⁰ cm⁻³、泵浦光子能量 2.41–3.10 eV。低注入操作上限为 10¹⁷ cm⁻³，低注入可观测量为能量分辨 PL rise time。初始分配以 A_part=ln(Ē_h/Ē_e) 区分，冷却速率另以 A_cool=ln(τ_e/τ_h) 量化；两者分别按预注册的 20%等效界限和 95%不确定区间判定持续、坍缩、反转或未决。文献若未报告样品相态或晶格温度，将保留该不确定性。
+本轮按第二次评审意见把定义进一步固定：理论 sweep 是三个泵浦能量乘七个密度；每个泵浦的低注入参照唯一指定为 $n_{ref}=10^{16}\,\mathrm{cm}^{-3}$。标准脉冲为 50 fs 强度 FWHM Gaussian，$t=0$ 是强度峰值，$t_0=0.10$ ps。$A_{part}=\ln(H_h/H_e)$，其中 $H_s$ 从相同固定 SOC 色散的 CBM/VBM 平均动能中扣除同密度、300 K 的 Fermi–Dirac 平衡基线；$A_{cool}$ 的 crossing 时间使用从 $t_0$ 起的 elapsed time。二者只用本征、去卷积轨迹计算，仪器响应只用于 Hedley/Verkamp 的前向可观测量比较。
 
-已将 Verkamp et al. (JACS 143, 20176–20182, 2021; DOI 10.1021/jacs.1c07817) 加入最佳已知结果和基准要求：400 nm 激发下，4.2×10¹⁹ cm⁻³ 时 hole 在 400 fs 内降至 1000 K 以下；1.4×10²⁰ cm⁻³ 时 electron 和 hole 均表现 hot-phonon bottleneck。
-
-本地 checker 对 Fu et al. 2017 的 TA 数据只在 0–50 ps 热载流子窗口评分，并独立考核 0–1 ps、约 λ≤688.8 nm 的高能尾以及相邻波长光谱梯度。carrier-energy.csv 必须覆盖 0–50 ps、早期具有非零能量并随时间变化。红队测试确认全零短轨迹、早期窗口置零、高能尾冻结和约 1.13 nm 邻波长平滑都不能通过 `benchmark_pass`。它不单独证明机制归因或完成整个题目的解答；完整解仍需复核 Hedley PL 与 Verkamp carrier-resolved 对照、机制消融、守恒、跨条件预测和专家评议。
+checker 现要求所有 21 个理论条件、Hedley PL 谱范围和三个文字报告 rise-time 锚点、Verkamp 三密度的 carrier-temperature 锚点，以及确切的 held-out 测量条件 3.10 eV / $9.1\times10^{19}\,\mathrm{cm}^{-3}$。此条件必须从拟合排除，且 9.1×10¹⁹ cm⁻³ 的 hole bottleneck onset 与拟合的 LO lifetime 分开计分。Fu TA 的 wavelength holdout 只作为同一条件内的 spectral interpolation 检查。每个温度/PL 容差均注明为本题的评分约定，而非原文置信区间。
 
 ## 复现 checker
 
@@ -34,8 +32,8 @@ python3 -I checker/tests/test_check.py
 python3 -I checker/check.py path/to/submission
 ```
 
-运行结果保存在 [checker/check_output.txt](checker/check_output.txt)。第三方 benchmark 数据的许可是 CC BY-NC 4.0；程序代码是 Apache-2.0；本工作区原创文字按 CC BY 4.0 提交。
+Checker 同时对 Fu TA 的 0–50 ps、0–1 ps、高能尾和相邻波长梯度评分，并拒绝不完整理论 sweep、虚构 holdout、零/冷却冻结轨迹、零早期 TA、冻结高能尾、邻波长平滑、错误 Hedley 光谱锚点和不满足 Verkamp 9.1×10¹⁹ onset 的预测。运行输出与 red-team 结果记录在 [checker/check_output.txt](checker/check_output.txt)。第三方 benchmark 数据的许可是 CC BY-NC 4.0；程序代码是 Apache-2.0；本工作区原创文字按 CC BY 4.0 提交。
 
 ## 提交状态
 
-已于 2026-12-16 向 OpenRSI Physics Commons 发布 [Issue #1354](https://github.com/OpenRSI-Foundation/physics-commons/issues/1354)。评审修订已上传到材料仓库的独立分支；代码与数据材料固定在 commit `0f49b062dd93f33cf2a0158974a45ff6a828eba3`。已更新 issue 正文、逐点回复评审并单独提交 `/recheck`。最近一次 API 核验时 Issue 仍为 Open / Backlog、带 `needs-changes` 标签；重新审核尚未完成，也没有收录决定。
+已于 2026-12-16 向 OpenRSI Physics Commons 发布 [Issue #1354](https://github.com/OpenRSI-Foundation/physics-commons/issues/1354)。维护者第二轮要求固定 low-reference/pulse/time-zero、严谨定义能量与冷却不对称性、量化 Hedley/Verkamp 曲线评分，并把 measured cross-density holdout 固定到 9.1×10¹⁹ cm⁻³。当前工作区正准备修订版；最近一次 API 核验时 Issue 仍为 Open / Backlog、带 `needs-changes` 标签，尚无收录决定。

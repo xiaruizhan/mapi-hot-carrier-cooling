@@ -4,8 +4,13 @@ Working directory: MAPbI3 proposal root
 PASS: exact-reference calibration reaches benchmark_pass (mechanics only; no solution credit)
 PASS: red-team mutation wrong_time_unit rejected as invalid
 PASS: red-team mutation negative_energy rejected as invalid
-PASS: red-team mutation bad_tau rejected as invalid
+PASS: red-team mutation wrong_pulse rejected as invalid
+PASS: red-team mutation wrong_instrument rejected as invalid
+PASS: red-team mutation heldout_not_excluded rejected as invalid
 PASS: red-team mutation missing_verkamp rejected as invalid
+PASS: red-team mutation missing_sweep_condition rejected as invalid
+PASS: red-team mutation arbitrary_heldout rejected as invalid
+PASS: red-team mutation missing_experimental_anchors rejected as invalid
 PASS: missing carrier-resolved energy trace rejected as invalid
 PASS: red-team mutation constant_zero_three_rows rejected as invalid
 PASS: red-team mutation constant_zero_trace rejected as invalid
@@ -13,4 +18,8 @@ PASS: red-team mutation zero_energy_early rejected as invalid
 PASS: red-team mutation zero_ta_early fails benchmark_pass (1.046 > 0.20)
 PASS: red-team mutation freeze_high_energy_tail fails benchmark_pass (0.938 > 0.25)
 PASS: red-team mutation smooth_adjacent_wavelengths fails benchmark_pass (0.944 > 0.30)
+PASS: experimental benchmark mutation wrong_hedley_spectrum fails hedley_pl_rise
+PASS: experimental benchmark mutation wrong_verkamp_onset fails verkamp_9.1e19_hole_onset
+PASS: experimental benchmark mutation substitute_lo_lifetime fails verkamp_9.1e19_hole_onset
+PASS: incomplete Hedley spectral prediction rejected as invalid
 All checker calibration and red-team tests passed.

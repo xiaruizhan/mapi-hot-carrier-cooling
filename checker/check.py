@@ -15,11 +15,21 @@ ROOT = Path(__file__).resolve().parents[1]
 REFERENCE = ROOT / "benchmarks" / "fu2017" / "Fu2017_Fig3_MAPbI3_TA.csv"
 TA_COLUMNS = {"wavelength_nm", "time_ps", "deltaA"}
 ENERGY_COLUMNS = {
-    "time_ps",
-    "electron_excess_eV",
-    "hole_excess_eV",
+    "pump_energy_eV",
+    "n0_cm3",
+    "time_after_t0_ps",
+    "electron_density_cm3",
+    "hole_density_cm3",
+    "electron_mean_kinetic_eV",
+    "hole_mean_kinetic_eV",
+    "electron_equilibrium_mean_kinetic_eV",
+    "hole_equilibrium_mean_kinetic_eV",
     "lo_phonon_excess_eV",
 }
+STANDARD_PUMP_ENERGIES = (2.41, 2.48, 3.10)
+STANDARD_DENSITIES = (1.0e16, 1.0e17, 1.0e18, 1.04e19, 4.2e19, 9.1e19, 1.4e20)
+LOW_REFERENCE_DENSITY = 1.0e16
+LOW_INJECTION_BOUND = 1.0e17
 REQUIRED_MECHANISMS = {
     "hot-phonon reabsorption",
     "Auger heating",
@@ -41,6 +51,35 @@ TA_LIMITS = {
     "high_energy_tail_spectral_gradient_nrmse": 0.30,
     "held_out_to_train_rmse_ratio": 1.5,
 }
+
+HEDLEY_TARGETS_PS = {2.06: 0.120, 1.77: 0.330, 1.57: 0.655}
+
+# These are task acceptance bands around the approximate published curves, not
+# experimental confidence intervals. The 9.1e19 hole plateau range deliberately
+# includes the prose (~1500 K) and Figure 3 caption (~2000 K) descriptions.
+VERKAMP_CHECKS = (
+    ("verkamp_4.2e19_hole_censor", 4.2e19, "hole_temperature_K", 0.4, None, 1000.0),
+    ("verkamp_4.2e19_electron_0.1ps", 4.2e19, "electron_temperature_K", 0.1, 1000.0, 2000.0),
+    ("verkamp_4.2e19_electron_1ps", 4.2e19, "electron_temperature_K", 1.0, 600.0, 1200.0),
+    ("verkamp_4.2e19_electron_3ps", 4.2e19, "electron_temperature_K", 3.0, 500.0, 1000.0),
+    ("verkamp_9.1e19_hole_initial", 9.1e19, "hole_temperature_K", 0.1, 3500.0, 6000.0),
+    ("verkamp_9.1e19_hole_1ps", 9.1e19, "hole_temperature_K", 1.0, 1200.0, 2000.0),
+    ("verkamp_9.1e19_hole_plateau_1.5ps", 9.1e19, "hole_temperature_K", 1.5, 1200.0, 2200.0),
+    ("verkamp_9.1e19_hole_plateau_2ps", 9.1e19, "hole_temperature_K", 2.0, 1200.0, 2200.0),
+    ("verkamp_9.1e19_hole_plateau_3ps", 9.1e19, "hole_temperature_K", 3.0, 1200.0, 2200.0),
+    ("verkamp_9.1e19_electron_0.1ps", 9.1e19, "electron_temperature_K", 0.1, 1000.0, 2000.0),
+    ("verkamp_9.1e19_electron_1ps", 9.1e19, "electron_temperature_K", 1.0, 600.0, 1200.0),
+    ("verkamp_9.1e19_electron_3ps", 9.1e19, "electron_temperature_K", 3.0, 500.0, 1100.0),
+    ("verkamp_1.4e20_hole_0.1ps", 1.4e20, "hole_temperature_K", 0.1, 6000.0, 8000.0),
+    ("verkamp_1.4e20_hole_1ps", 1.4e20, "hole_temperature_K", 1.0, 2800.0, 4200.0),
+    ("verkamp_1.4e20_hole_3ps", 1.4e20, "hole_temperature_K", 3.0, 2300.0, 3600.0),
+    ("verkamp_1.4e20_electron_0.1ps", 1.4e20, "electron_temperature_K", 0.1, 1500.0, 2400.0),
+    ("verkamp_1.4e20_electron_1ps", 1.4e20, "electron_temperature_K", 1.0, 700.0, 1300.0),
+    ("verkamp_1.4e20_electron_3ps", 1.4e20, "electron_temperature_K", 3.0, 600.0, 1100.0),
+)
+
+VERKAMP_HELDOUT_LABEL = "Verkamp2021 3.10 eV, 9.1e19 cm^-3 carrier-resolved onset"
+EXPERIMENTAL_COLUMNS = {"benchmark", "pump_energy_eV", "density_cm3", "observable", "coordinate", "value"}
 
 
 class CheckError(Exception):
@@ -107,24 +146,45 @@ def load_manifest(path: Path):
     reference_setting = manifest.get("reference_setting")
     if not isinstance(reference_setting, dict) or reference_setting.get("phase") != "tetragonal":
         raise CheckError("reference_setting.phase must be tetragonal")
-    lattice_temperature = finite_float(
-        reference_setting.get("lattice_temperature_K"), "reference_setting.lattice_temperature_K"
-    )
-    if lattice_temperature != 300.0:
+    if finite_float(reference_setting.get("lattice_temperature_K"), "reference_setting.lattice_temperature_K") != 300.0:
         raise CheckError("reference_setting.lattice_temperature_K must be 300")
+    if reference_setting.get("band_dispersion") != "fixed 300 K tetragonal SOC-inclusive dilute-limit dispersion":
+        raise CheckError("reference_setting must declare the fixed SOC-inclusive dilute-limit dispersion")
+    if reference_setting.get("band_edges") != "CBM and VBM of the same fixed dispersion":
+        raise CheckError("reference_setting.band_edges must use the CBM and VBM of that dispersion")
 
     low_injection = manifest.get("low_injection_benchmark")
     if not isinstance(low_injection, dict):
         raise CheckError("low_injection_benchmark is required")
-    density_upper = finite_float(
-        low_injection.get("density_upper_bound_cm3"), "low_injection_benchmark.density_upper_bound_cm3"
-    )
-    if density_upper != 1.0e17:
-        raise CheckError("low-injection benchmark upper bound must be 1e17 cm^-3")
-    if low_injection.get("pump_energy_eV") != 2.41:
-        raise CheckError("low-injection benchmark pump_energy_eV must be 2.41")
+    if finite_float(low_injection.get("reference_density_cm3"), "low_injection_benchmark.reference_density_cm3") != LOW_REFERENCE_DENSITY:
+        raise CheckError("A_low(E_p) must use the fixed n_ref=1e16 cm^-3 at every pump energy")
+    if finite_float(low_injection.get("density_upper_bound_cm3"), "low_injection_benchmark.density_upper_bound_cm3") != LOW_INJECTION_BOUND:
+        raise CheckError("the low-injection regime boundary must be 1e17 cm^-3")
     if low_injection.get("observable") != "energy-resolved PL rise time":
         raise CheckError("low-injection observable must be energy-resolved PL rise time")
+
+    sweep = manifest.get("standardized_sweep")
+    if not isinstance(sweep, dict):
+        raise CheckError("standardized_sweep is required")
+    pump_energies = sweep.get("pump_energies_eV")
+    densities = sweep.get("densities_cm3")
+    if pump_energies != list(STANDARD_PUMP_ENERGIES) or densities != list(STANDARD_DENSITIES):
+        raise CheckError("standardized_sweep must use the fixed 3-pump by 7-density grid")
+    if sweep.get("intensity_envelope") != "Gaussian" or sweep.get("intensity_fwhm_fs") != 50:
+        raise CheckError("standardized pump must be a 50 fs intensity-FWHM Gaussian")
+    if sweep.get("polarization") != "linear in-plane [100]":
+        raise CheckError("standardized pump polarization must be linear in-plane [100]")
+    if sweep.get("time_zero") != "maximum of pump intensity" or sweep.get("t0_ps") != 0.10:
+        raise CheckError("standardized t=0 and t0=0.10 ps conventions must be declared exactly")
+    if sweep.get("trajectory_kind") != "intrinsic_deconvolved":
+        raise CheckError("A_part and A_cool require intrinsic, deconvolved trajectories")
+    forward = manifest.get("experimental_forward_model")
+    if not isinstance(forward, dict) or (
+        forward.get("Hedley2018_IRF_fwhm_fs") != 244
+        or forward.get("Verkamp2021_IRF_fwhm_fs") != 100
+        or forward.get("convolve_only_measured_observables") is not True
+    ):
+        raise CheckError("use the Hedley 244 fs and Verkamp 100 fs responses only for forward-observable comparisons")
 
     benchmarks = manifest.get("benchmark_conditions")
     if not isinstance(benchmarks, dict):
@@ -156,8 +216,8 @@ def load_manifest(path: Path):
     for index, item in enumerate(provenance):
         if not isinstance(item, dict) or not item.get("name") or not item.get("source"):
             raise CheckError(f"parameter_provenance[{index}] needs name and source")
-        if item.get("fit_to_Fu_Fig3") is not False:
-            raise CheckError(f"parameter_provenance[{index}] must declare fit_to_Fu_Fig3=false")
+        if item.get("fit_to_Fu_Fig3") is not False or item.get("fit_to_heldout_condition") is not False:
+            raise CheckError(f"parameter_provenance[{index}] must exclude Fu Fig. 3 and the held-out condition")
 
     mechanisms = manifest.get("mechanisms_tested")
     if not isinstance(mechanisms, list):
@@ -166,22 +226,37 @@ def load_manifest(path: Path):
     if missing:
         raise CheckError("mechanisms_tested is missing: " + ", ".join(missing))
 
-    reference = manifest.get("hedley_2018_reference")
-    if not isinstance(reference, dict):
-        raise CheckError("hedley_2018_reference is required")
-    electron_tau = finite_float(reference.get("electron_tau_ps"), "electron_tau_ps")
-    hole_tau = finite_float(reference.get("hole_tau_ps"), "hole_tau_ps")
-    if not 1.0 <= electron_tau <= 10.0:
-        raise CheckError("Hedley low-injection electron cooling time must be 1–10 ps")
-    if not 0.1 <= hole_tau <= 0.5:
-        raise CheckError("Hedley low-injection hole cooling time must be 0.1–0.5 ps")
     held_out = manifest.get("held_out_condition")
     if not isinstance(held_out, dict):
-        raise CheckError("held_out_condition must state a condition not used for parameter fitting")
-    finite_float(held_out.get("pump_energy_eV"), "held_out_condition.pump_energy_eV")
-    density = finite_float(held_out.get("density_cm3"), "held_out_condition.density_cm3")
-    if density <= 0:
-        raise CheckError("held_out_condition.density_cm3 must be positive")
+        raise CheckError("held_out_condition must identify the measured cross-density holdout")
+    if (
+        held_out.get("source") != "Verkamp2021"
+        or finite_float(held_out.get("pump_energy_eV"), "held_out_condition.pump_energy_eV") != 3.10
+        or finite_float(held_out.get("density_cm3"), "held_out_condition.density_cm3") != 9.1e19
+        or held_out.get("excluded_from_parameter_fit") is not True
+    ):
+        raise CheckError("held-out condition must be Verkamp 2021 at 3.10 eV and 9.1e19 cm^-3, excluded from fitting")
+    fit_conditions = manifest.get("parameter_fit_conditions")
+    if not isinstance(fit_conditions, list) or not fit_conditions:
+        raise CheckError("parameter_fit_conditions must list the measured conditions used for fitting")
+    for index, condition in enumerate(fit_conditions):
+        if not isinstance(condition, dict) or not condition.get("source"):
+            raise CheckError(f"parameter_fit_conditions[{index}] needs a source")
+        pump = finite_float(condition.get("pump_energy_eV"), f"parameter_fit_conditions[{index}].pump_energy_eV")
+        density = finite_float(condition.get("density_cm3"), f"parameter_fit_conditions[{index}].density_cm3")
+        source = condition["source"]
+        if source == "Fu2017":
+            allowed = abs(pump - 2.48) < 1e-8 and abs(density / 1.04e19 - 1.0) < 0.01
+        elif source == "Verkamp2021":
+            allowed = abs(pump - 3.10) < 1e-8 and any(
+                abs(density / allowed_density - 1.0) < 0.01 for allowed_density in (4.2e19, 1.4e20)
+            )
+        else:
+            allowed = False
+        if not allowed:
+            raise CheckError(f"parameter_fit_conditions[{index}] must be a declared measured non-holdout condition")
+        if abs(pump - 3.10) < 1e-8 and abs(density / 9.1e19 - 1.0) < 1e-8:
+            raise CheckError("the held-out 3.10 eV, 9.1e19 cm^-3 condition appears in parameter_fit_conditions")
     return manifest
 
 
@@ -193,52 +268,97 @@ def load_energy_trace(path: Path):
         if not reader.fieldnames or not ENERGY_COLUMNS.issubset(reader.fieldnames):
             raise CheckError("carrier_energy.csv needs columns: " + ", ".join(sorted(ENERGY_COLUMNS)))
         rows = list(reader)
-    if len(rows) < 10:
-        raise CheckError("carrier_energy.csv needs at least ten time points spanning the cooling window")
-    previous_time = -math.inf
-    parsed = []
+    if len(rows) < 210:
+        raise CheckError("carrier_energy.csv must contain the complete 21-condition theoretical sweep")
+    groups = {}
     for index, row in enumerate(rows, start=2):
-        time_ps = finite_float(row["time_ps"], f"carrier_energy.csv:{index}:time_ps")
-        if time_ps <= previous_time:
-            raise CheckError("carrier_energy.csv time_ps must be strictly increasing")
-        previous_time = time_ps
-        values = {"time_ps": time_ps}
-        for column in ENERGY_COLUMNS - {"time_ps"}:
+        pump = finite_float(row["pump_energy_eV"], f"carrier_energy.csv:{index}:pump_energy_eV")
+        density = finite_float(row["n0_cm3"], f"carrier_energy.csv:{index}:n0_cm3")
+        time_ps = finite_float(row["time_after_t0_ps"], f"carrier_energy.csv:{index}:time_after_t0_ps")
+        values = {"pump_energy_eV": pump, "n0_cm3": density, "time_after_t0_ps": time_ps}
+        for column in ENERGY_COLUMNS - {"pump_energy_eV", "n0_cm3", "time_after_t0_ps"}:
             value = finite_float(row[column], f"carrier_energy.csv:{index}:{column}")
             if value < 0:
                 raise CheckError(f"carrier_energy.csv:{index}:{column} must be nonnegative")
             values[column] = value
-        parsed.append(values)
+        if values["electron_density_cm3"] <= 0 or values["hole_density_cm3"] <= 0:
+            raise CheckError(f"carrier_energy.csv:{index}: carrier densities must be positive")
+        if abs(values["electron_density_cm3"] / values["hole_density_cm3"] - 1.0) > 0.01:
+            raise CheckError(f"carrier_energy.csv:{index}: intrinsic electron and hole densities must agree within 1 percent")
+        if abs(values["electron_density_cm3"] / density - 1.0) > 0.01 and abs(time_ps) <= 1e-8:
+            raise CheckError(f"carrier_energy.csv:{index}: n0_cm3 must equal the pair density at elapsed time zero")
+        key = (round(pump, 8), round(density, 3))
+        groups.setdefault(key, []).append(values)
 
-    times = [row["time_ps"] for row in parsed]
-    if times[0] < 0 or times[0] > 0.1:
-        raise CheckError("carrier_energy.csv must start between 0 and 0.1 ps")
-    if times[-1] < HOT_WINDOW_PS[1]:
-        raise CheckError("carrier_energy.csv must extend through 50 ps")
-    early = [row for row in parsed if EARLY_WINDOW_PS[0] <= row["time_ps"] <= EARLY_WINDOW_PS[1]]
-    if len(early) < 5:
-        raise CheckError("carrier_energy.csv needs at least five samples from 0 to 1 ps")
+    expected = {(round(p, 8), round(n, 3)) for p in STANDARD_PUMP_ENERGIES for n in STANDARD_DENSITIES}
+    if set(groups) != expected:
+        missing, extra = expected - set(groups), set(groups) - expected
+        raise CheckError(f"carrier_energy.csv sweep mismatch: missing {len(missing)} and extra {len(extra)} conditions")
 
-    carrier_metrics = {}
-    for column in ("electron_excess_eV", "hole_excess_eV"):
-        early_values = [row[column] for row in early]
-        full_values = [row[column] for row in parsed if HOT_WINDOW_PS[0] <= row["time_ps"] <= HOT_WINDOW_PS[1]]
-        if parsed[0][column] <= 0.01:
-            raise CheckError(f"carrier_energy.csv:{column} must have positive initial excess energy")
-        if sum(value > 0.01 for value in early_values) < 5:
-            raise CheckError(f"carrier_energy.csv:{column} is zero or cold over the required 0–1 ps window")
-        if max(full_values) - min(full_values) <= 0.005:
-            raise CheckError(f"carrier_energy.csv:{column} is constant over the 0–50 ps cooling window")
-        carrier_metrics[column] = {
-            "initial_excess_eV": parsed[0][column],
-            "range_0_50ps_eV": max(full_values) - min(full_values),
-        }
+    conditions = []
+    for key, trace in sorted(groups.items()):
+        trace.sort(key=lambda row: row["time_after_t0_ps"])
+        times = [row["time_after_t0_ps"] for row in trace]
+        if any(b <= a for a, b in zip(times, times[1:])):
+            raise CheckError(f"carrier_energy.csv condition {key} has repeated or unordered times")
+        if len(trace) < 10 or abs(times[0]) > 1e-8 or abs(times[-1] - 50.0) > 1e-8:
+            raise CheckError(f"carrier_energy.csv condition {key} must span elapsed time 0 to 50 ps with >=10 samples")
+        if sum(0.0 <= time <= 1.0 for time in times) < 5:
+            raise CheckError(f"carrier_energy.csv condition {key} needs >=5 samples in the first ps")
+
+        def excess(row, species):
+            return row[f"{species}_mean_kinetic_eV"] - row[f"{species}_equilibrium_mean_kinetic_eV"]
+
+        initial_e = excess(trace[0], "electron")
+        initial_h = excess(trace[0], "hole")
+        if initial_e <= 0.01 or initial_h <= 0.01:
+            raise CheckError(f"carrier_energy.csv condition {key} must have positive initial excess energies")
+        for species in ("electron", "hole"):
+            early = [excess(row, species) for row in trace if row["time_after_t0_ps"] <= 1.0]
+            if sum(value > 0.01 for value in early) < 5:
+                raise CheckError(f"carrier_energy.csv condition {key} has a zeroed or cold 0–1 ps {species} trace")
+            values = [excess(row, species) for row in trace]
+            if max(values) - min(values) <= 0.005:
+                raise CheckError(f"carrier_energy.csv condition {key} has a constant {species} trace")
+
+        def crossing(species):
+            threshold = excess(trace[0], species) / math.e
+            for left, right in zip(trace, trace[1:]):
+                y0, y1 = excess(left, species), excess(right, species)
+                if y0 > threshold >= y1:
+                    fraction = (y0 - threshold) / (y0 - y1)
+                    return left["time_after_t0_ps"] + fraction * (
+                        right["time_after_t0_ps"] - left["time_after_t0_ps"]
+                    )
+            return None
+
+        tau_e, tau_h = crossing("electron"), crossing("hole")
+        conditions.append({
+            "pump_energy_eV": trace[0]["pump_energy_eV"],
+            "n0_cm3": trace[0]["n0_cm3"],
+            "A_part": math.log(initial_h / initial_e),
+            "tau_e_elapsed_ps": tau_e,
+            "tau_h_elapsed_ps": tau_h,
+            "tau_e_status": "crossed" if tau_e is not None else "right_censored_gt_50ps",
+            "tau_h_status": "crossed" if tau_h is not None else "right_censored_gt_50ps",
+            "A_cool": math.log(tau_e / tau_h) if tau_e is not None and tau_h is not None else None,
+        })
+    low_reference = {
+        round(row["pump_energy_eV"], 8): row
+        for row in conditions
+        if round(row["n0_cm3"], 3) == round(LOW_REFERENCE_DENSITY, 3)
+    }
+    for row in conditions:
+        reference = low_reference[round(row["pump_energy_eV"], 8)]
+        row["A_part_low_reference"] = reference["A_part"]
+        row["A_cool_low_reference"] = reference["A_cool"]
     return {
-        "n_points": len(parsed),
-        "time_start_ps": times[0],
-        "time_end_ps": times[-1],
-        "n_0_1ps_points": len(early),
-        "carriers": carrier_metrics,
+        "n_points": len(rows),
+        "n_conditions": len(conditions),
+        "time_semantics": "elapsed after t0=0.10 ps; intrinsic/deconvolved",
+        "A_part_definition": "ln(H_h(t0)/H_e(t0))",
+        "tau_definition": "first 1/e crossing elapsed from t0; right-censored if no crossing by 50 ps",
+        "conditions": conditions,
     }
 
 
@@ -380,6 +500,165 @@ def score_ta(reference, predictions, wavelengths):
     }
 
 
+def load_experimental_anchors(path: Path):
+    if not path.is_file():
+        raise CheckError("predictions/experimental_anchors.csv is missing")
+    with path.open(newline="", encoding="utf-8-sig") as handle:
+        reader = csv.DictReader(handle)
+        if set(reader.fieldnames or []) != EXPERIMENTAL_COLUMNS:
+            raise CheckError("experimental_anchors.csv needs exactly: " + ", ".join(sorted(EXPERIMENTAL_COLUMNS)))
+        rows = []
+        exact_keys = set()
+        for line_number, row in enumerate(reader, start=2):
+            benchmark = row["benchmark"].strip()
+            observable = row["observable"].strip()
+            if not benchmark or not observable:
+                raise CheckError(f"experimental_anchors.csv:{line_number}: benchmark and observable are required")
+            pump = finite_float(row["pump_energy_eV"], f"experimental_anchors.csv:{line_number}:pump_energy_eV")
+            coordinate = finite_float(row["coordinate"], f"experimental_anchors.csv:{line_number}:coordinate")
+            value = finite_float(row["value"], f"experimental_anchors.csv:{line_number}:value")
+            if value <= 0:
+                raise CheckError(f"experimental_anchors.csv:{line_number}: predicted measurement must be positive")
+            density_text = row["density_cm3"].strip().lower()
+            density = None if density_text in {"", "unknown", "na"} else finite_float(
+                density_text, f"experimental_anchors.csv:{line_number}:density_cm3"
+            )
+            if density is not None and density <= 0:
+                raise CheckError(f"experimental_anchors.csv:{line_number}: density must be positive")
+            key = (benchmark, round(pump, 8), None if density is None else round(math.log10(density), 8),
+                   observable, round(coordinate, 6))
+            if key in exact_keys:
+                raise CheckError(f"experimental_anchors.csv has duplicate row {key}")
+            exact_keys.add(key)
+            rows.append({
+                "benchmark": benchmark,
+                "pump_energy_eV": pump,
+                "density_cm3": density,
+                "observable": observable,
+                "coordinate": coordinate,
+                "value": value,
+            })
+    return rows
+
+
+def score_experimental_anchors(rows):
+    hedley = [row for row in rows if row["benchmark"] == "Hedley2018"
+              and row["observable"] == "pl_rise_ps" and row["density_cm3"] is None
+              and abs(row["pump_energy_eV"] - 2.41) < 1e-8]
+    if len(hedley) < 15:
+        raise CheckError("Hedley PL-rise prediction must cover at least 15 emission-energy channels")
+    energies = [row["coordinate"] for row in hedley]
+    if any(energy < 1.51 or energy > 2.18 for energy in energies):
+        raise CheckError("Hedley PL-rise energies must lie within the published 1.51–2.18 eV interval")
+    if min(energies) > 1.55 or max(energies) < 2.10:
+        raise CheckError("Hedley PL-rise prediction must span the published 1.51–2.18 eV spectrum")
+
+    def pl_band(energy):
+        if energy >= 1.95:
+            return 0.07, 0.30
+        if energy >= 1.80:
+            return 0.10, 0.40
+        if energy >= 1.70:
+            return 0.18, 0.45
+        if energy >= 1.60:
+            return 0.25, 0.85
+        return 0.45, 0.95
+
+    band_failures = []
+    for row in hedley:
+        low, high = pl_band(row["coordinate"])
+        violation = max(low - row["value"], row["value"] - high, 0.0)
+        if violation > 0:
+            band_failures.append({"energy_eV": row["coordinate"], "value_ps": row["value"], "allowed_ps": [low, high]})
+
+    def closest(rows_to_search, *, benchmark, pump, density, observable, coordinate, coord_tol):
+        matches = []
+        for row in rows_to_search:
+            if row["benchmark"] != benchmark or row["observable"] != observable:
+                continue
+            if abs(row["pump_energy_eV"] - pump) > 1e-8:
+                continue
+            if density is None:
+                if row["density_cm3"] is not None:
+                    continue
+            elif row["density_cm3"] is None or abs(row["density_cm3"] / density - 1.0) > 0.01:
+                continue
+            if abs(row["coordinate"] - coordinate) <= coord_tol:
+                matches.append(row)
+        if not matches:
+            raise CheckError(f"missing experimental prediction at {benchmark}, {observable}, coordinate={coordinate}")
+        matches.sort(key=lambda row: abs(row["coordinate"] - coordinate))
+        if len(matches) > 1 and abs(matches[0]["coordinate"] - coordinate) == abs(matches[1]["coordinate"] - coordinate):
+            raise CheckError(f"ambiguous experimental prediction at {benchmark}, {observable}, coordinate={coordinate}")
+        return matches[0]
+
+    hedley_metrics = {}
+    hedley_ratios = []
+    for energy, target in HEDLEY_TARGETS_PS.items():
+        row = closest(rows, benchmark="Hedley2018", pump=2.41, density=None,
+                      observable="pl_rise_ps", coordinate=energy, coord_tol=0.015)
+        tolerance = max(0.050, 0.20 * target)
+        deviation = abs(row["value"] - target)
+        ratio = deviation / tolerance
+        hedley_ratios.append(ratio)
+        hedley_metrics[f"{energy:.2f}eV"] = {
+            "predicted_ps": row["value"], "target_ps": target, "tolerance_ps": tolerance,
+            "normalized_deviation": ratio, "pass": ratio <= 1.0,
+        }
+    anchor_rows = [closest(rows, benchmark="Hedley2018", pump=2.41, density=None,
+                           observable="pl_rise_ps", coordinate=energy, coord_tol=0.015)
+                   for energy in (2.06, 1.77, 1.57)]
+    monotone = anchor_rows[0]["value"] < anchor_rows[1]["value"] < anchor_rows[2]["value"]
+    hedley_pass = all(metric["pass"] for metric in hedley_metrics.values()) and not band_failures and monotone
+    hedley = {
+        "pass": hedley_pass,
+        "n_emission_channels": len(hedley),
+        "spectrum_energy_span_eV": [min(energies), max(energies)],
+        "spectrum_envelope_failures": band_failures,
+        "reported_anchor_times": hedley_metrics,
+        "reported_anchor_order_2.06_lt_1.77_lt_1.57": monotone,
+        "criterion": "three published points within max(50 fs, 20 percent), plus plotted-spectrum envelope",
+    }
+
+    verkamp_metrics = {}
+    verkamp_failures = []
+    for label, density, observable, time_ps, low, high in VERKAMP_CHECKS:
+        row = closest(rows, benchmark="Verkamp2021", pump=3.10, density=density,
+                      observable=observable, coordinate=time_ps, coord_tol=0.1000001)
+        if low is None:
+            passed = row["value"] <= high
+            violation = max(row["value"] - high, 0.0)
+            allowed = [None, high]
+        else:
+            passed = low <= row["value"] <= high
+            violation = max(low - row["value"], row["value"] - high, 0.0)
+            allowed = [low, high]
+        verkamp_metrics[label] = {
+            "predicted_K": row["value"], "allowed_K": allowed,
+            "time_ps": row["coordinate"], "time_alignment_tolerance_ps": 0.10, "pass": passed,
+        }
+        if not passed:
+            verkamp_failures.append(label)
+    verkamp_by_density = {
+        "verkamp_4.2e19": [key for key in verkamp_metrics if "4.2e19" in key],
+        "verkamp_9.1e19_hole_onset": [key for key in verkamp_metrics if "9.1e19" in key],
+        "verkamp_1.4e20": [key for key in verkamp_metrics if "1.4e20" in key],
+    }
+    verkamp_components = {
+        label: {"pass": all(verkamp_metrics[key]["pass"] for key in keys),
+                "checks": {key: verkamp_metrics[key] for key in keys}}
+        for label, keys in verkamp_by_density.items()
+    }
+    components = {"hedley_pl_rise": hedley, **verkamp_components}
+    return {
+        "benchmark_pass": all(component["pass"] for component in components.values()),
+        "held_out_condition_tested": VERKAMP_HELDOUT_LABEL,
+        "components": components,
+        "verkamp_failures": verkamp_failures,
+        "tolerance_note": "all acceptance bands are task conventions, not source-reported confidence intervals",
+    }
+
+
 def run(submission: Path):
     full_reference, _ = load_reference()
     reference = {
@@ -392,12 +671,16 @@ def run(submission: Path):
     energy_metrics = load_energy_trace(submission / "predictions" / "carrier_energy.csv")
     predictions = load_predictions(submission / "predictions" / "ta.csv", reference)
     ta_metrics = score_ta(reference, predictions, wavelengths)
-    verdict = "benchmark_pass" if ta_metrics["benchmark_pass"] else "partial"
+    experimental_rows = load_experimental_anchors(submission / "predictions" / "experimental_anchors.csv")
+    experimental_metrics = score_experimental_anchors(experimental_rows)
+    benchmark_pass = ta_metrics["benchmark_pass"] and experimental_metrics["benchmark_pass"]
+    verdict = "benchmark_pass" if benchmark_pass else "partial"
     return {
         "verdict": verdict,
         "scope": "numerical subtask only; mechanism and full-problem resolution require expert review",
         "material": manifest["material"],
         "carrier_energy": energy_metrics,
+        "experimental_benchmarks": experimental_metrics,
         "ta": ta_metrics,
     }
 
