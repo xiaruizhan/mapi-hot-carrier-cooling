@@ -15,7 +15,7 @@
 - [trace/trajectory.md](trace/trajectory.md)：本轮研究与制备轨迹的脱敏记录。
 - [投稿回执.md](投稿回执.md)：OpenRSI issue #1354 的链接、署名、初始状态和投稿记录。
 
-公开材料仓库：[xiaruizhan/mapi-hot-carrier-cooling](https://github.com/xiaruizhan/mapi-hot-carrier-cooling)。下一次修订将更新为新的固定 commit；当前 issue 仍处于 `needs-changes`，不可表述为已收录。
+公开材料仓库：[xiaruizhan/mapi-hot-carrier-cooling](https://github.com/xiaruizhan/mapi-hot-carrier-cooling)。第二轮修订代码/数据固定在 [commit c755c4c](https://github.com/xiaruizhan/mapi-hot-carrier-cooling/tree/c755c4c61af968fbe9cf6492cb8618d1728cf1c1)；随后发布的投稿文档快照会在回执中另列。当前 issue 仍需维护者复审，不能表述为已收录。
 
 ## 问题边界
 
@@ -36,4 +36,4 @@ Checker 同时对 Fu TA 的 0–50 ps、0–1 ps、高能尾和相邻波长梯�
 
 ## 提交状态
 
-已于 2026-12-16 向 OpenRSI Physics Commons 发布 [Issue #1354](https://github.com/OpenRSI-Foundation/physics-commons/issues/1354)。维护者第二轮要求固定 low-reference/pulse/time-zero、严谨定义能量与冷却不对称性、量化 Hedley/Verkamp 曲线评分，并把 measured cross-density holdout 固定到 9.1×10¹⁹ cm⁻³。当前工作区正准备修订版；最近一次 API 核验时 Issue 仍为 Open / Backlog、带 `needs-changes` 标签，尚无收录决定。
+已于 2026-12-16 向 OpenRSI Physics Commons 发布 [Issue #1354](https://github.com/OpenRSI-Foundation/physics-commons/issues/1354)。维护者第二轮要求固定 low-reference/pulse/time-zero、严谨定义能量与冷却不对称性、量化 Hedley/Verkamp 曲线评分，并把 measured cross-density holdout 固定到 9.1×10¹⁹ cm⁻³。第二轮 checker/red-team 测试 21 项通过；代码/数据快照 [c755c4c](https://github.com/xiaruizhan/mapi-hot-carrier-cooling/tree/c755c4c61af968fbe9cf6492cb8618d1728cf1c1) 已上传到独立分支。Issue 更新和重新审核请求还未发出；目前无收录决定。

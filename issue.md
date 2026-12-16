@@ -49,7 +49,7 @@ Verkamp et al. provide the closest carrier-resolved high-density MAPbI₃ measur
 
 Fu et al. measured fluence-dependent MAPbI₃ transient absorption and modeled hot-phonon bottleneck and Auger-heating contributions; their analysis estimates an LO-phonon lifetime of $0.6\pm0.1$ ps. Faber et al. later used ensemble Monte Carlo to study competition between carrier–phonon and carrier–carrier scattering in a single-LO-mode Fröhlich model. Together these studies establish important regimes and mechanisms, but do not settle how carrier-resolved asymmetry changes across density and pump energy in a theory whose parameters are independently constrained and whose predictions are checked across observables.
 
-The 2023 *Chemical Reviews* survey states that the origin of slow cooling remains disputed and that the high-density hot-phonon response of electrons versus holes is unclear; Zhang et al. (2025) also reviews remaining gaps in hot-carrier relaxation. See the [source notes](https://github.com/xiaruizhan/mapi-hot-carrier-cooling/blob/0f49b062dd93f33cf2a0158974a45ff6a828eba3/sources.md) for exact citations and claim scope.
+The 2023 *Chemical Reviews* survey states that the origin of slow cooling remains disputed and that the high-density hot-phonon response of electrons versus holes is unclear; Zhang et al. (2025) also reviews remaining gaps in hot-carrier relaxation. See the [source notes](https://github.com/xiaruizhan/mapi-hot-carrier-cooling/blob/c755c4c61af968fbe9cf6492cb8618d1728cf1c1/sources.md) for exact citations and claim scope.
 
 ## Why it matters
 
@@ -57,11 +57,11 @@ Hot-carrier cooling controls how quickly photoexcitation energy is transferred t
 
 ## How an answer can be checked
 
-The [materials repository](https://github.com/xiaruizhan/mapi-hot-carrier-cooling/tree/0f49b062dd93f33cf2a0158974a45ff6a828eba3) contains the runnable checker, tests, and an attributed subset of Fu et al.’s 2017 MAPbI₃ transient-absorption data. The checker requires (i) the exact 3-pump by 7-density sweep and the fixed 50 fs Gaussian reference pulse; (ii) intrinsic, equilibrium-subtracted electron and hole kinetic-energy trajectories from which it recomputes $A_{\mathrm{part}}$ and elapsed $1/e$ crossing times; (iii) forward-observable predictions in `experimental_anchors.csv`; and (iv) predicted ΔA on the finite 0–50 ps Fu reference subgrid.
+The [materials repository](https://github.com/xiaruizhan/mapi-hot-carrier-cooling/tree/c755c4c61af968fbe9cf6492cb8618d1728cf1c1) contains the runnable checker, tests, and an attributed subset of Fu et al.’s 2017 MAPbI₃ transient-absorption data. The checker requires (i) the exact 3-pump by 7-density sweep and the fixed 50 fs Gaussian reference pulse; (ii) intrinsic, equilibrium-subtracted electron and hole kinetic-energy trajectories from which it recomputes $A_{\mathrm{part}}$ and elapsed $1/e$ crossing times; (iii) forward-observable predictions in `experimental_anchors.csv`; and (iv) predicted ΔA on the finite 0–50 ps Fu reference subgrid.
 
 For Hedley et al., `benchmark_pass` requires at least 15 spectral channels spanning the published emission window, agreement with the three reported rise-time anchors within $\max(50\,\mathrm{fs},20\%)$, the checker’s plotted-spectrum envelope, and the correct ordering of the three anchors. The model must apply the 244 fs-FWHM Gaussian Hedley instrument response before extracting these predicted rise times. For Verkamp et al., the checker scores both carrier curves at $4.2\times10^{19}$, $9.1\times10^{19}$, and $1.4\times10^{20}\,\mathrm{cm}^{-3}$ under the 3.10 eV protocol, with the specified temperature bands and 0.10 ps time-alignment tolerance. In particular, the full $9.1\times10^{19}\,\mathrm{cm}^{-3}$ condition is a fixed measured holdout and must be excluded from parameter fitting. The approximately 100 fs-FWHM response is used for forward-observable comparisons; it is never applied to the intrinsic trajectories used for asymmetry metrics. The LO-lifetime fit values are not accepted as substitutes for carrier cooling times.
 
-The Fu TA checker independently scores 0–50 ps, 0–1 ps, the high-energy tail above $E_g+0.20$ eV ($\lambda\le688.8$ nm for $E_g=1.60$ eV), and adjacent-wavelength spectral gradients. It excludes negative-delay and later-than-50 ps points; `benchmark_pass` requires every component to pass. Its wavelength holdout tests within-condition spectral interpolation only. The public experimental acceptance bands are task tolerances, not literature confidence intervals. Dataset licensing and provenance are documented in the [attribution file](https://github.com/xiaruizhan/mapi-hot-carrier-cooling/blob/0f49b062dd93f33cf2a0158974a45ff6a828eba3/benchmarks/fu2017/ATTRIBUTION.md).
+The Fu TA checker independently scores 0–50 ps, 0–1 ps, the high-energy tail above $E_g+0.20$ eV ($\lambda\le688.8$ nm for $E_g=1.60$ eV), and adjacent-wavelength spectral gradients. It excludes negative-delay and later-than-50 ps points; `benchmark_pass` requires every component to pass. Its wavelength holdout tests within-condition spectral interpolation only. The public experimental acceptance bands are task tolerances, not literature confidence intervals. Dataset licensing and provenance are documented in the [attribution file](https://github.com/xiaruizhan/mapi-hot-carrier-cooling/blob/c755c4c61af968fbe9cf6492cb8618d1728cf1c1/benchmarks/fu2017/ATTRIBUTION.md).
 
 This checker is a numerical benchmark, not proof of a microscopic explanation. It cannot establish that parameters were independently obtained, validate the chosen material dispersion, certify reported confidence regions, or replace review of conservation laws and mechanism ablations. The full physical question remains open even if every finite score passes.
 
@@ -73,14 +73,14 @@ This checker is a numerical benchmark, not proof of a microscopic explanation. I
 4. G. J. Hedley et al., “Hot-Hole Cooling Controls the Initial Ultrafast Relaxation in Methylammonium Lead Iodide Perovskite,” *Scientific Reports* **8**, 8115 (2018), https://doi.org/10.1038/s41598-018-26207-9. Energy-resolved ultrafast PL plus non-adiabatic quantum dynamics; low-fluence baseline and PL-rise-time observable.
 5. M. A. Verkamp, J. Leveillee, A. Sharma, M.-F. Lin, A. Schleife, and J. Vura-Weis, “Carrier-Specific Hot Phonon Bottleneck in CH₃NH₃PbI₃ Revealed by Femtosecond XUV Absorption,” *Journal of the American Chemical Society* **143**(48), 20176–20182 (2021), https://doi.org/10.1021/jacs.1c07817. Carrier-resolved XUV+optical transient-absorption experiment and quantitative benchmarks at $4.2\times10^{19}$, $9.1\times10^{19}$, and $1.4\times10^{20}\,\mathrm{cm}^{-3}$.
 6. J. Fu et al., “Hot carrier cooling mechanisms in halide perovskites,” *Nature Communications* **8**, article 1300 (2017), https://doi.org/10.1038/s41467-017-01360-3. Fluence-dependent MAPbI₃ transient-absorption study and mechanistic model.
-7. J. Fu et al., *Replication Data for: Hot Carrier Cooling Mechanisms in Halide Perovskites*, DR-NTU (Data), https://doi.org/10.21979/N9/VJGWT3. Dataset license: CC BY-NC 4.0. The checker uses one unchanged CSV extracted from “Figure 3.rar”; see the [data attribution](https://github.com/xiaruizhan/mapi-hot-carrier-cooling/blob/0f49b062dd93f33cf2a0158974a45ff6a828eba3/benchmarks/fu2017/ATTRIBUTION.md).
+7. J. Fu et al., *Replication Data for: Hot Carrier Cooling Mechanisms in Halide Perovskites*, DR-NTU (Data), https://doi.org/10.21979/N9/VJGWT3. Dataset license: CC BY-NC 4.0. The checker uses one unchanged CSV extracted from “Figure 3.rar”; see the [data attribution](https://github.com/xiaruizhan/mapi-hot-carrier-cooling/blob/c755c4c61af968fbe9cf6492cb8618d1728cf1c1/benchmarks/fu2017/ATTRIBUTION.md).
 8. T. Faber, L. Filipovic, and L. J. A. Koster, “The Hot Phonon Bottleneck Effect in Metal Halide Perovskites,” *The Journal of Physical Chemistry Letters* **15**, 12601–12607 (2024), https://doi.org/10.1021/acs.jpclett.4c03133. Numerical method and mechanism baseline.
 9. A. Burgos-Caminal et al., “Hot Carrier Mobility Dynamics Unravel Competing Subpicosecond Processes in Lead Halide Perovskites,” *The Journal of Physical Chemistry C* **125**, 98–106 (2021), https://doi.org/10.1021/acs.jpcc.0c08492. THz mobility study; its signal is a transport observable, not a direct carrier-temperature measurement. Associated CC BY 4.0 data: https://doi.org/10.5281/zenodo.4620859.
 10. H. P. Pasanen et al., “Busting the Hot-Phonon Bottleneck and Other Myths in Perovskite Photovoltaics,” *ACS Energy Letters* **11**, 5715–5720 (2026), https://doi.org/10.1021/acsenergylett.6c01471. Critical alternative interpretation in a different mixed-halide composition; cited to guard against assuming the bottleneck mechanism.
 
 ## Materials
 
-https://github.com/xiaruizhan/mapi-hot-carrier-cooling/tree/0f49b062dd93f33cf2a0158974a45ff6a828eba3
+https://github.com/xiaruizhan/mapi-hot-carrier-cooling/tree/c755c4c61af968fbe9cf6492cb8618d1728cf1c1
 
 ## Tools used
 
@@ -88,7 +88,7 @@ OpenAI Codex; Python 3 standard library; GitHub; OpenRSI Physics Commons issue t
 
 ## AI trajectory
 
-See the [redacted preparation log](https://github.com/xiaruizhan/mapi-hot-carrier-cooling/blob/0f49b062dd93f33cf2a0158974a45ff6a828eba3/trace/trajectory.md). This is a dated and ordered work log; a complete raw Codex session export is not attached.
+See the [redacted preparation log](https://github.com/xiaruizhan/mapi-hot-carrier-cooling/blob/c755c4c61af968fbe9cf6492cb8618d1728cf1c1/trace/trajectory.md). This is a dated and ordered work log; a complete raw Codex session export is not attached.
 
 ## Contributors
 
