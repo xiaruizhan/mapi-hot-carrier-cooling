@@ -15,7 +15,7 @@
 - [trace/trajectory.md](trace/trajectory.md)：本轮研究与制备轨迹的脱敏记录。
 - [投稿回执.md](投稿回执.md)：OpenRSI issue #1354 的链接、署名、初始状态和投稿记录。
 
-公开材料仓库：[xiaruizhan/mapi-hot-carrier-cooling](https://github.com/xiaruizhan/mapi-hot-carrier-cooling)。投稿正文会链接到固定版本 `b74362783a87139e907153d06cfb1b6ed5127e2a`。
+公开材料仓库：[xiaruizhan/mapi-hot-carrier-cooling](https://github.com/xiaruizhan/mapi-hot-carrier-cooling)。投稿回执记录的固定材料版本为 `aa17b19d0271fa5a50badfe7ad385b8dca30766b`。
 
 ## 问题边界
 
