@@ -15,6 +15,8 @@
 - [trace/trajectory.md](trace/trajectory.md)：本轮研究与制备轨迹的脱敏记录。
 - [投稿回执.md](投稿回执.md)：待成功发帖后记录公开 issue 链接、编号与状态。
 
+公开材料仓库：[xiaruizhan/mapi-hot-carrier-cooling](https://github.com/xiaruizhan/mapi-hot-carrier-cooling)。投稿正文会链接到固定版本 `007e30caac428dbb684775ed572439e64cf2238a`。
+
 ## 问题边界
 
 不把“首次发现电子与空穴冷却不同”作为主张。Hedley et al. 已报告 MAPbI₃ 初期空穴冷却约 100–500 fs、电子冷却约 1–10 ps。题目聚焦这个不对称在注入密度和泵浦超额能量改变时如何演化，以及一个微观非平衡理论能否在独立约束参数下同时解释电子/空穴分辨动力学和实测光谱/输运信号。

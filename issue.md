@@ -28,7 +28,7 @@ Hot-carrier cooling controls how quickly photoexcitation energy is transferred t
 
 ## How an answer can be checked
 
-The [materials repository](MATERIALS_URL) contains a runnable Python checker and a frozen, attributed subset of the public Fu et al. 2017 MAPbI₃ transient-absorption data. A submission supplies a machine-readable manifest, separate electron/hole/LO-phonon energy traces, and predicted ΔA over the reference wavelength–delay grid. The checker rejects malformed grids, missing/non-finite predictions, negative excess energies, invalid low-injection reference times, and missing parameter provenance; it applies one global affine calibration determined on training wavelength columns and reports normalized error on held-out wavelength columns. It also includes calibration and adversarial tests.
+The [materials repository](https://github.com/xiaruizhan/mapi-hot-carrier-cooling/tree/007e30caac428dbb684775ed572439e64cf2238a) contains a runnable Python checker and a frozen, attributed subset of the public Fu et al. 2017 MAPbI₃ transient-absorption data. A submission supplies a machine-readable manifest, separate electron/hole/LO-phonon energy traces, and predicted ΔA over the reference wavelength–delay grid. The checker rejects malformed grids, missing/non-finite predictions, negative excess energies, invalid low-injection reference times, and missing parameter provenance; it applies one global affine calibration determined on training wavelength columns and reports normalized error on held-out wavelength columns. It also includes calibration and adversarial tests.
 
 This numerical checker measures consistency with one published high-density spectrum and known low-injection times. It is not a proof of the microscopic explanation and does not replace expert review of parameter independence, conservation, uncertainty, ablations, or generalization to a held-out fluence/pump condition. A full solution must include those items.
 
@@ -46,7 +46,7 @@ This numerical checker measures consistency with one published high-density spec
 
 ## Materials
 
-MATERIALS_URL
+https://github.com/xiaruizhan/mapi-hot-carrier-cooling/tree/007e30caac428dbb684775ed572439e64cf2238a
 
 ## Tools used
 
