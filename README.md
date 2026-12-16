@@ -38,4 +38,4 @@ python3 -I checker/check.py path/to/submission
 
 ## 提交状态
 
-已于 2026-12-16 向 OpenRSI Physics Commons 发布 [Issue #1354](https://github.com/OpenRSI-Foundation/physics-commons/issues/1354)。当前 Issue 为 Open / Backlog、带 `needs-changes` 标签；维护者要求明确相态温度和密度/泵浦范围，增加定量不对称性定义及 Verkamp 基准，并收紧 checker。当前工作区记录的是本地修订稿；公开仓库和 Issue 的评审回复、`/recheck` 仍须在本地验证完成后再更新。投稿不等于被收录，正式题目编号、审核结果和后续 credit 均由 OpenRSI 项目决定。
+已于 2026-12-16 向 OpenRSI Physics Commons 发布 [Issue #1354](https://github.com/OpenRSI-Foundation/physics-commons/issues/1354)。评审修订已上传到材料仓库的独立分支；代码与数据材料固定在 commit `0f49b062dd93f33cf2a0158974a45ff6a828eba3`。已更新 issue 正文、逐点回复评审并单独提交 `/recheck`。最近一次 API 核验时 Issue 仍为 Open / Backlog、带 `needs-changes` 标签；重新审核尚未完成，也没有收录决定。
