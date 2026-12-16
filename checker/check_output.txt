@@ -1,0 +1,9 @@
+Command: python3 -I checker/tests/test_check.py
+Working directory: checker package root
+
+PASS: exact-reference calibration reaches benchmark_pass (mechanics only; no solution credit)
+PASS: red-team mutation wrong_time_unit rejected as invalid
+PASS: red-team mutation negative_energy rejected as invalid
+PASS: red-team mutation bad_tau rejected as invalid
+PASS: missing carrier-resolved energy trace rejected as invalid
+All checker calibration and red-team tests passed.
