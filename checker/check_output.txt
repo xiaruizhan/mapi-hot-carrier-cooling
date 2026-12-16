@@ -1,9 +1,16 @@
 Command: python3 -I checker/tests/test_check.py
-Working directory: checker package root
+Working directory: MAPbI3 proposal root
 
 PASS: exact-reference calibration reaches benchmark_pass (mechanics only; no solution credit)
 PASS: red-team mutation wrong_time_unit rejected as invalid
 PASS: red-team mutation negative_energy rejected as invalid
 PASS: red-team mutation bad_tau rejected as invalid
+PASS: red-team mutation missing_verkamp rejected as invalid
 PASS: missing carrier-resolved energy trace rejected as invalid
+PASS: red-team mutation constant_zero_three_rows rejected as invalid
+PASS: red-team mutation constant_zero_trace rejected as invalid
+PASS: red-team mutation zero_energy_early rejected as invalid
+PASS: red-team mutation zero_ta_early fails benchmark_pass (1.046 > 0.20)
+PASS: red-team mutation freeze_high_energy_tail fails benchmark_pass (0.938 > 0.25)
+PASS: red-team mutation smooth_adjacent_wavelengths fails benchmark_pass (0.944 > 0.30)
 All checker calibration and red-team tests passed.
