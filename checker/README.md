@@ -62,7 +62,7 @@ Columns are exactly:
 benchmark,pump_energy_eV,density_cm3,observable,coordinate,value
 ```
 
-For Hedley, use `benchmark=Hedley2018`, `density_cm3=unknown`, `observable=pl_rise_ps`, and emission energy (eV) as `coordinate`. Supply at least 15 channels spanning 1.51–2.18 eV. The plotted-spectrum envelope is a task scoring convention, not a source confidence interval:
+For Hedley, use `benchmark=Hedley2018`, `density_cm3=unknown`, `observable=pl_rise_ps`, and emission energy (eV) as `coordinate`. Supply at least 15 distinct channels, all within 1.51–2.18 eV, with minimum energy $\le1.55$ eV and maximum energy $\ge2.10$ eV. The plotted-spectrum envelope is a task scoring convention, not a source confidence interval:
 
 | Emission energy | Allowed predicted PL rise time |
 |---|---:|
@@ -92,7 +92,7 @@ The XUV Supporting Information is CC BY-NC 4.0. The checker stores no digitized 
 
 ### `predictions/ta.csv`
 
-Supply `wavelength_nm,time_ps,deltaA` on every finite reference coordinate in the 0–50 ps subgrid. The checker uses one positive affine detector calibration fitted on training wavelengths, with every fifth wavelength held out. It reports separate held-out NRMSEs for the cooling window, 0–1 ps, band-edge high-energy tail, its early-time subset, and adjacent-wavelength spectral gradients. Every score threshold must pass, including a held-out/train RMSE ratio no greater than 1.5.
+Supply `wavelength_nm,time_ps,deltaA` on every finite reference coordinate in the 0–50 ps subgrid. The checker uses one positive affine detector calibration fitted on training wavelengths, with every fifth wavelength held out. NRMSE is held-out RMSE divided by the population standard deviation of the corresponding held-out reference values. The separate limits are: 0–50 ps, 0.20; 0–1 ps, 0.20; high-energy tail, 0.25; high-energy tail in 0–1 ps, 0.25; adjacent-wavelength spectral gradients in the tail, 0.30; and held-out/train RMSE ratio, 1.5. The high-energy tail means probe energy $\ge E_g+0.20$ eV, or wavelength $\le688.8$ nm for $E_g=1.60$ eV. Every component must pass.
 
 This wavelength split is only a within-condition interpolation/red-team check. It does not count as the density-generalization holdout; the Verkamp 3.10 eV, $9.1\times10^{19}\,\mathrm{cm}^{-3}$ condition is the cross-condition measurement holdout.
 
